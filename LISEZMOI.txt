@@ -1,0 +1,27 @@
+LanTransfert mobile (Android)
+=============================
+Fichiers : main.py (interface), core.py (réseau), buildozer.spec, .github/workflows/build.yml
+
+Compatible avec la version PC (lan_transfert.py) : même protocole, téléphone <-> PC <-> téléphone.
+
+OPTION A - Sans Linux : GitHub (le plus simple)
+1. Créez un dépôt GitHub et envoyez-y TOUS ces fichiers (y compris le dossier .github).
+2. Onglet "Actions" -> "Construire l'APK" -> Run workflow. Attendez 20 à 40 minutes.
+3. Téléchargez l'artefact "LanTransfert-apk", dézippez, installez le .apk sur le téléphone
+   (autorisez "installer des applications inconnues").
+
+OPTION B - Linux / WSL2 (Ubuntu) / Google Colab
+   sudo apt update && sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
+   pip install --user buildozer cython
+   cd lantransfert_mobile
+   buildozer android debug
+   -> l'APK est dans le dossier bin/
+
+TEST SUR ORDINATEUR (sans APK) : pip install kivy pillow ; python main.py
+
+UTILISATION
+- Les deux appareils sur le même réseau (Wi-Fi commun ou partage de connexion d'un des deux).
+- Envoyer : "+ Ajouter des fichiers", choisissez-les ; ils apparaissent chez l'autre appareil.
+- Recevoir : touchez une miniature pour télécharger ; "Annuler" arrête le transfert.
+- Les fichiers reçus sont enregistrés dans la galerie / Téléchargements.
+- Gardez l'application ouverte (l'écran reste allumé tant qu'elle est au premier plan).
