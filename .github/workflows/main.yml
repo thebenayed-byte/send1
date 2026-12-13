@@ -1,20 +1,67 @@
+
 name: Construire l'APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Buildozer
-        id: buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
+      - name: Recuperer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
         with:
-          command: buildozer android debug
-          buildozer_version: stable
-      - uses: actions/upload-artifact@v4
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les dependances Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip build-essential \
+            autoconf automake libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev \
+            libffi-dev libssl-dev cmake \
+            libltdl-dev
+
+      - name: Installer Buildozer
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          pip install --upgrade pip setuptools wheel
+          pip install "Cython<3" buildozer
+
+      - name: Compiler LanTransfert
+        run: |
+          source .venv/bin/activate
+
+          APP_DIR=$(dirname "$(find . -maxdepth 4 -name buildozer.spec -print -quit)")
+
+          if [ ! -f "$APP_DIR/buildozer.spec" ]; then
+            echo "ERREUR : buildozer.spec introuvable"
+            exit 1
+          fi
+
+          cd "$APP_DIR"
+          buildozer -v android debug
+
+          mkdir -p "$GITHUB_WORKSPACE/resultat"
+          cp bin/*.apk "$GITHUB_WORKSPACE/resultat/LanTransfert.apk"
+
+      - name: Publier le fichier APK
+        uses: actions/upload-artifact@v4
         with:
           name: LanTransfert-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: resultat/LanTransfert.apk
+          if-no-files-found: error
